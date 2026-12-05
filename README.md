@@ -37,13 +37,13 @@ The latest version (`v17.x`) supports Umbraco 17, whereas older releases support
 The package targets Umbraco 17 and is available via [**NuGet**](https://www.nuget.org/packages/Limbo.Umbraco.DreamBroker). To install the package, you can use either .NET CLI:
 
 ```
-dotnet add package Limbo.Umbraco.DreamBroker --version 17.0.0-alpha003
+dotnet add package Limbo.Umbraco.DreamBroker --version 17.0.0-alpha004
 ```
 
 or the NuGet Package Manager:
 
 ```
-Install-Package Limbo.Umbraco.DreamBroker -Version 17.0.0-alpha003
+Install-Package Limbo.Umbraco.DreamBroker -Version 17.0.0-alpha004
 ```
 
 > **Note:** this is a prerelease, so remember to allow prerelease packages when installing.

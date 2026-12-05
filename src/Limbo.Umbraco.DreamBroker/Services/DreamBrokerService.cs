@@ -2,6 +2,7 @@
 using System.Collections.Generic;
 using System.Linq;
 using System.Net;
+using System.Threading.Tasks;
 using Limbo.Umbraco.DreamBroker.Exceptions;
 using Limbo.Umbraco.DreamBroker.Models.Channels;
 using Limbo.Umbraco.DreamBroker.Models.Videos;
@@ -12,6 +13,7 @@ using Skybrud.Essentials.Http.Collections;
 using Skybrud.Essentials.Json.Newtonsoft;
 using Skybrud.Essentials.Json.Newtonsoft.Extensions;
 using Skybrud.Essentials.Strings;
+using Skybrud.Essentials.Threading;
 using Skybrud.Essentials.Time;
 using Umbraco.Cms.Core.Services;
 
@@ -98,19 +100,26 @@ public class DreamBrokerService {
     /// <remarks>As DreamBroker doesn't have a public API, the name is scraped from the public channel page.</remarks>
     // [CHANGE: Umbraco 17 upgrade - moved here from Controllers/DreamBrokerController.cs so the HTTP calls all live in
     // the service] Related: Controllers/DreamBrokerController.cs, Models/Channels/DreamBrokerChannelDetails.cs
-    public virtual string? GetChannelName(string channelId) {
+    public virtual async Task<string?> GetChannelName(string channelId) {
 
         if (string.IsNullOrWhiteSpace(channelId)) throw new ArgumentNullException(nameof(channelId));
 
         try {
 
-            IHttpResponse response = HttpUtils.Requests.Get($"https://dreambroker.com/channel/{channelId}");
+            // Make the request to the "API"...
+            IHttpResponse response = await HttpRequest
+                .Get($"https://dreambroker.com/channel/{channelId}")
+                .GetResponseAsync();
+
+            // Should be 200 OK, otherwise we return null
             if (response.StatusCode != HttpStatusCode.OK) return null;
 
+            // Parse the response body and look for the channel name in the JavaScript on the page
             return RegexUtils.IsMatch(response.Body, "channelTitle: '(.+?)',", out string name) ? name : null;
 
         } catch {
 
+            // Return null if the request fails for any reason (e.g. the channel doesn't exist, or DreamBroker is down)
             return null;
 
         }
@@ -122,14 +131,15 @@ public class DreamBrokerService {
     /// </summary>
     /// <param name="channelId">The ID of the channel.</param>
     /// <returns>A list of <see cref="VideoItem"/>.</returns>
-    public virtual IReadOnlyList<VideoItem> GetChannelVideos(string channelId) {
+    public virtual async Task<IReadOnlyList<VideoItem>> GetChannelVideos(string channelId) {
 
         // Validate the input
         if (string.IsNullOrWhiteSpace(channelId)) throw new ArgumentNullException(nameof(channelId));
 
         // Make the request to the "API"
-        IHttpResponse response = HttpUtils.Requests
-            .Get($"https://www.dreambroker.com/channel/v2/{channelId}/searchresources?limit=1000&offset=0");
+        IHttpResponse response = await HttpRequest
+            .Get($"https://www.dreambroker.com/channel/v2/{channelId}/searchresources?limit=1000&offset=0")
+            .GetResponseAsync();
 
         // Parse the response and return the videos
         return JsonUtils
@@ -144,9 +154,9 @@ public class DreamBrokerService {
     /// </summary>
     /// <param name="channel">The channel.</param>
     /// <returns>A list of <see cref="VideoItem"/>.</returns>
-    public virtual IReadOnlyList<VideoItem> GetChannelVideos(DreamBrokerChannel channel) {
-        if (channel == null) throw new ArgumentNullException(nameof(channel));
-        return GetChannelVideos(channel.ChannelId);
+    public virtual async Task<IReadOnlyList<VideoItem>> GetChannelVideos(DreamBrokerChannel channel) {
+        ArgumentNullException.ThrowIfNull(channel);
+        return await GetChannelVideos(channel.ChannelId);
     }
 
     /// <summary>
@@ -155,11 +165,11 @@ public class DreamBrokerService {
     /// <param name="channelId">The ID of the channel.</param>
     /// <param name="videoId">The ID of the video.</param>
     /// <returns>An instance of <see cref="DreamBrokerOEmbed"/>.</returns>
-    public virtual DreamBrokerOEmbed GetOEmbed(string channelId, string videoId) {
+    public virtual async Task<DreamBrokerOEmbed> GetOEmbed(string channelId, string videoId) {
 
         // Input validation
-        if (string.IsNullOrWhiteSpace(channelId)) throw new ArgumentNullException(nameof(channelId));
-        if (string.IsNullOrWhiteSpace(videoId)) throw new ArgumentNullException(nameof(videoId));
+        ArgumentException.ThrowIfNullOrWhiteSpace(channelId);
+        ArgumentException.ThrowIfNullOrWhiteSpace(videoId);
 
         // Initialize the query string
         IHttpQueryString query = new HttpQueryString {
@@ -168,8 +178,9 @@ public class DreamBrokerService {
         };
 
         // Get video information from the OEmbed endpoint
-        IHttpResponse response = HttpUtils.Requests
-            .Get("https://dreambroker.com/channel/oembed", query);
+        IHttpResponse response = await HttpRequest
+            .Get("https://dreambroker.com/channel/oembed", query)
+            .GetResponseAsync();
 
         // Validate the response
         if (response.StatusCode != HttpStatusCode.OK) throw new DreamBrokerOEmbedException(channelId, videoId);
@@ -184,7 +195,7 @@ public class DreamBrokerService {
     /// </summary>
     /// <param name="source">The source (URL) as entered by the user.</param>
     /// <returns>An instance of <see cref="DreamBrokerIntermediaryVideoValue"/> if successful; otherwise, <see langword="null"/>.</returns>
-    public virtual DreamBrokerIntermediaryVideoValue? GetIntermediaryVideoValue(string? source) {
+    public virtual async Task<DreamBrokerIntermediaryVideoValue?> GetIntermediaryVideoValue(string? source) {
 
         // Return null right away if no source
         if (string.IsNullOrWhiteSpace(source)) return null;
@@ -196,7 +207,7 @@ public class DreamBrokerService {
 
         // As DreamBroker doesn't really have an API, we get all the videos of the channel via their internal API,
         // and then pick the video with the matching ID
-        VideoItem? video = GetChannelVideos(channelId).FirstOrDefault(x => x.VideoId == videoId);
+        VideoItem? video = await GetChannelVideos(channelId).Then(r => r.FirstOrDefault(x => x.VideoId == videoId));
         if (video == null) throw new DreamBrokerVideoNotFoundException(videoId);
 
         return new DreamBrokerIntermediaryVideoValue(source, video);

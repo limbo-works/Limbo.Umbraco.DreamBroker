@@ -1,4 +1,5 @@
-﻿using Limbo.Umbraco.DreamBroker.Models.Videos.Intermediary;
+﻿using System.Threading.Tasks;
+using Limbo.Umbraco.DreamBroker.Models.Videos.Intermediary;
 using Limbo.Umbraco.DreamBroker.Services;
 using Microsoft.Extensions.DependencyInjection;
 using Umbraco.Cms.Core.DependencyInjection;
@@ -15,8 +16,8 @@ public static class DreamBrokerUtils {
     /// </summary>
     /// <param name="source">The source (URL) as entered by the user.</param>
     /// <returns>An instance of <see cref="DreamBrokerIntermediaryVideoValue"/> if successful; otherwise, <see langword="null"/>.</returns>
-    public static DreamBrokerIntermediaryVideoValue? GetIntermediaryVideoValue(string? source) {
-        return StaticServiceProvider.Instance
+    public static async Task<DreamBrokerIntermediaryVideoValue?> GetIntermediaryVideoValue(string? source) {
+        return await StaticServiceProvider.Instance
             .GetRequiredService<DreamBrokerService>()
             .GetIntermediaryVideoValue(source);
     }

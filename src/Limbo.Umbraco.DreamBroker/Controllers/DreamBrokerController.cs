@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Threading.Tasks;
 using Asp.Versioning;
 using Limbo.Umbraco.DreamBroker.Api;
 using Limbo.Umbraco.DreamBroker.Models.Channels;
@@ -11,6 +12,7 @@ using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.Logging;
 using Skybrud.Essentials.AspNetCore.Json.Newtonsoft;
+using Skybrud.Essentials.Threading;
 using Umbraco.Cms.Api.Common.Attributes;
 using Umbraco.Cms.Api.Management.Controllers;
 using Umbraco.Cms.Api.Management.Routing;
@@ -92,7 +94,7 @@ public class DreamBrokerController : ManagementApiControllerBase {
     /// </summary>
     /// <param name="text">If specified, only videos matching this parameter will be returned.</param>
     [HttpGet("videos")]
-    public IActionResult GetVideos(string? text = null) {
+    public async Task<IActionResult> GetVideos(string? text = null) {
 
         List<object> channels = [];
 
@@ -104,10 +106,10 @@ public class DreamBrokerController : ManagementApiControllerBase {
             try {
 
                 // Get the videos of the channel
-                videos = _dreamBrokerService
+                videos = await _dreamBrokerService
                     .GetChannelVideos(channel)
-                    .Where(x => string.IsNullOrWhiteSpace(text) || x.Title.InvariantIndexOf(text) >= 0 || x.VideoId == text)
-                    .ToArray();
+                    .Then(r => r.Where(x => string.IsNullOrWhiteSpace(text) || x.Title.InvariantIndexOf(text) >= 0 || x.VideoId == text))
+                    .Then(r => r.ToArray());
 
             } catch (Exception ex) {
 
@@ -137,7 +139,7 @@ public class DreamBrokerController : ManagementApiControllerBase {
     /// <param name="channelId">The ID of the channel.</param>
     /// <param name="videoId">The ID of the video.</param>
     [HttpGet("video")]
-    public IActionResult GetVideo(string? channelId, string? videoId) {
+    public async Task<IActionResult> GetVideo(string? channelId, string? videoId) {
 
         if (string.IsNullOrWhiteSpace(channelId)) return BadRequest("No channel ID specified.");
         if (string.IsNullOrWhiteSpace(videoId)) return BadRequest("No video ID specified.");
@@ -146,11 +148,17 @@ public class DreamBrokerController : ManagementApiControllerBase {
         DreamBrokerChannel? channel = _dreamBrokerService.GetChannel(channelId);
 
         // If the channel isn't in Umbraco, we try to look up its name so we can suggest adding it
-        DreamBrokerChannelDetails channelDetails = channel is null
-            ? _dreamBrokerService.GetChannelName(channelId) is { } name
-                ? new DreamBrokerChannelDetails(channelId, name, false)
-                : new DreamBrokerChannelDetails(channelId)
-            : new DreamBrokerChannelDetails(channel);
+        DreamBrokerChannelDetails channelDetails;
+        if (channel is null) {
+            string? channelName = await _dreamBrokerService.GetChannelName(channelId);
+            if (string.IsNullOrWhiteSpace(channelName)) {
+                channelDetails = new DreamBrokerChannelDetails(channelId);
+            } else {
+                channelDetails = new DreamBrokerChannelDetails(channelId, channelName, false);
+            }
+        } else {
+            channelDetails = new DreamBrokerChannelDetails(channel);
+        }
 
         VideoItem? video;
 
@@ -158,7 +166,9 @@ public class DreamBrokerController : ManagementApiControllerBase {
 
             // As DreamBroker doesn't really have an API, we get all the videos of the channel via their internal API,
             // and then pick the video with the matching ID
-            video = _dreamBrokerService.GetChannelVideos(channelId).FirstOrDefault(x => x.VideoId == videoId);
+            video = await _dreamBrokerService
+                .GetChannelVideos(channelId)
+                .Then(r => r.FirstOrDefault(x => x.VideoId == videoId));
 
         } catch (Exception ex) {
 

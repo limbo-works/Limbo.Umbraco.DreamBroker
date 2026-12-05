@@ -1,7 +1,5 @@
 using Umbraco.Cms.Core.PropertyEditors;
 
-#pragma warning disable CS1591
-
 namespace Limbo.Umbraco.DreamBroker.PropertyEditors;
 
 public class DreamBrokerVideoConfiguration {

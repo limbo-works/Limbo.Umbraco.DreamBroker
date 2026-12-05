@@ -1,6 +1,5 @@
 using System;
 using Skybrud.Essentials.Reflection;
-using Skybrud.Essentials.Security.Extensions;
 using Umbraco.Cms.Core.Semver;
 
 namespace Limbo.Umbraco.DreamBroker;
@@ -36,11 +35,6 @@ public static class DreamBrokerPackage {
     /// Gets the semantic version of the package.
     /// </summary>
     public static readonly SemVersion SemVersion = SemVersion.Parse(InformationalVersion);
-
-    /// <summary>
-    /// Gets a cache buster for the client side assets of this package. The value is a hashed representation of <see cref="InformationalVersion"/>.
-    /// </summary>
-    public static readonly string CacheBuster = InformationalVersion.ToMd5Hash();
 
     /// <summary>
     /// Gets the URL of the GitHub repository for this package.

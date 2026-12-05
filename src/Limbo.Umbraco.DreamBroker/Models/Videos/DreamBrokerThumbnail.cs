@@ -1,5 +1,4 @@
 ﻿using System;
-using System.Threading.Channels;
 using Limbo.Umbraco.Video.Models.Videos;
 using Newtonsoft.Json;
 
@@ -73,7 +72,7 @@ public class DreamBrokerThumbnail : IVideoThumbnail {
         return $"https://dreambroker.com/channel/{channelId}/{videoId}/get/poster";
     }
 
-    internal static string GetThumnailUrl(string channelId, string videoId, int width, int height, bool crop) {
+    internal static string GetThumbnail(string channelId, string videoId, int width, int height, bool crop) {
         if (string.IsNullOrWhiteSpace(channelId)) throw new ArgumentNullException(nameof(channelId));
         if (string.IsNullOrWhiteSpace(videoId)) throw new ArgumentNullException(nameof(videoId));
         return $"https://dreambroker.com/channel/{channelId}/{videoId}/get/poster/{width}x{height}.jpg{(crop ? "?crop=true" : "")}";
@@ -102,7 +101,7 @@ public class DreamBrokerThumbnail : IVideoThumbnail {
     public static DreamBrokerThumbnail Create(string channelId, string videoId, int width, int height, bool crop) {
         if (string.IsNullOrWhiteSpace(channelId)) throw new ArgumentNullException(nameof(channelId));
         if (string.IsNullOrWhiteSpace(videoId)) throw new ArgumentNullException(nameof(videoId));
-        string url = width is 0 && height is 0 ? GetPosterUrl(channelId, videoId) : GetThumnailUrl(channelId, videoId, width, height, crop);
+        string url = width is 0 && height is 0 ? GetPosterUrl(channelId, videoId) : GetThumbnail(channelId, videoId, width, height, crop);
         return new DreamBrokerThumbnail(width, height, url);
     }
 
@@ -133,7 +132,7 @@ public class DreamBrokerThumbnail : IVideoThumbnail {
     }
 
     /// <summary>
-    /// Creates and returns a new <c>poster</c> thumbnail based on the specified vieo <paramref name="value"/>.
+    /// Creates and returns a new <c>poster</c> thumbnail based on the specified video <paramref name="value"/>.
     /// </summary>
     /// <param name="value">The value representing the video.</param>
     /// <returns>An instance of <see cref="DreamBrokerThumbnail"/> representing the poster.</returns>

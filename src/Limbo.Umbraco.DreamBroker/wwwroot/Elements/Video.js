@@ -1,8 +1,3 @@
-// Replaces Views/Video.html + Scripts/Controllers/Video.js.
-//
-// The saved value is unchanged from previous versions of the package: { source, details } - where "details" is the
-// video as returned by our API. Keeping that shape means content saved by v13 keeps working, and
-// DreamBrokerVideoValue can still parse it server side.
 import { html, css, when, nothing } from "@umbraco-cms/backoffice/external/lit";
 import { UmbLitElement } from "@umbraco-cms/backoffice/lit-element";
 import { UmbChangeEvent } from "@umbraco-cms/backoffice/event";
@@ -11,10 +6,7 @@ import { UMB_MODAL_MANAGER_CONTEXT } from "@umbraco-cms/backoffice/modal";
 
 import "@limbo/video/elements/duration";
 import { DreamBrokerService } from "@limbo/dreambroker/service";
-import {
-    LIMBO_DREAMBROKER_SELECT_VIDEO_MODAL,
-    LIMBO_DREAMBROKER_SUGGEST_CHANNEL_MODAL
-} from "@limbo/dreambroker/modals/tokens";
+import { LIMBO_DREAMBROKER_SELECT_VIDEO_MODAL, LIMBO_DREAMBROKER_SUGGEST_CHANNEL_MODAL } from "@limbo/dreambroker/modals/tokens";
 
 const DEFAULT_CONFIG = {
     hideLabel: false

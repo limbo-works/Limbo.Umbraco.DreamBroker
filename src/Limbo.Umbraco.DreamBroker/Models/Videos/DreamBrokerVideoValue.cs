@@ -1,5 +1,4 @@
-﻿using System.Diagnostics.CodeAnalysis;
-using Limbo.Umbraco.DreamBroker.PropertyEditors;
+﻿using Limbo.Umbraco.DreamBroker.PropertyEditors;
 using Limbo.Umbraco.Video.Models.Providers;
 using Limbo.Umbraco.Video.Models.Videos;
 using Newtonsoft.Json;

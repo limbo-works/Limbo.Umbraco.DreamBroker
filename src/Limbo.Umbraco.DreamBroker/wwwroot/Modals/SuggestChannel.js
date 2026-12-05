@@ -1,4 +1,3 @@
-// Replaces Views/SuggestChannelOverlay.html + Scripts/Controllers/SuggestChannelOverlay.js.
 import { html, css } from "@umbraco-cms/backoffice/external/lit";
 import { UmbModalBaseElement } from "@umbraco-cms/backoffice/modal";
 

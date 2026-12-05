@@ -6,8 +6,6 @@ using Umbraco.Cms.Core.Models.PublishedContent;
 using Umbraco.Cms.Core.PropertyEditors;
 using Umbraco.Extensions;
 
-#pragma warning disable 1591
-
 namespace Limbo.Umbraco.DreamBroker.PropertyEditors;
 
 /// <summary>

@@ -1,7 +1,3 @@
-// [CHANGE: Umbraco 17 upgrade - moved out of Controllers/DreamBrokerController.cs (and into the models namespace,
-// where it belongs) while that file was rewritten for the Management API]
-// Related: Controllers/DreamBrokerController.cs, Services/DreamBrokerService.cs
-
 using Newtonsoft.Json;
 
 namespace Limbo.Umbraco.DreamBroker.Models.Channels;

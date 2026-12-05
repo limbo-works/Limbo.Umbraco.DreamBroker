@@ -1,77 +1,54 @@
-// Replaces the AngularJS "dreamBrokerService" factory. The endpoints now live on the versioned management API, so
-// every request needs the backoffice bearer token.
-import { DreamBrokerAuth } from "@limbo/dreambroker/auth";
+import { umbHttpClient } from "@umbraco-cms/backoffice/http-client";
 
 const path = "/umbraco/management/api/v1/limbo/dreambroker";
 
-async function request(url, init) {
+async function request(url, method = "GET", query) {
 
-    const auth = await DreamBrokerAuth.configuration();
-
-    const config = { method: "GET", ...init };
-
-    // The session is carried by an httpOnly cookie, so "credentials" is what actually authenticates the request
-    config.credentials = auth?.credentials ?? "include";
-    config.headers = {
-        ...(init?.headers ?? {}),
-        Authorization: `Bearer ${auth?.token ? await auth.token() : ""}`
-    };
-
-    const res = await fetch(`${auth?.base ?? ""}${url}`, config);
-
-    const contentType = res.headers.get("content-type") || "";
-
-    // Errors come back as "application/problem+json", so don't test for "application/json" specifically
-    if (contentType.includes("json")) {
-        res.data = await res.json();
-    } else if (contentType.startsWith("text/")) {
-        res.textContent = await res.text();
-    }
-
-    if (!res.ok) throw res;
-
-    return res;
+    return await umbHttpClient.request({
+        url: `${path}${url}`,
+        method,
+        query,
+        security: [{ type: "http", scheme: "bearer" }],
+        throwOnError: true
+    });
 
 }
 
 export class DreamBrokerService {
 
     static async getServerVariables() {
-        const res = await request(`${path}/serverVariables`);
-        return res.data;
+        const { data } = await request("/serverVariables");
+        return data;
     }
 
     /** Returns the DreamBroker channels that have been added to Umbraco. */
     static async getChannels() {
-        const res = await request(`${path}/channels`);
-        return res.data;
+        const { data } = await request("/channels");
+        return data;
     }
 
     /** Adds a channel to Umbraco. */
     static async addChannel(channelId, name) {
-        const query = new URLSearchParams({ channelId, name });
-        const res = await request(`${path}/channels?${query}`, { method: "POST" });
-        return res.data;
+        const { data } = await request("/channels", "POST", { channelId, name });
+        return data;
     }
 
     /** Removes a channel from Umbraco. */
     static async deleteChannel(channelId) {
-        return await request(`${path}/channels/${encodeURIComponent(channelId)}`, { method: "DELETE" });
+        const { response } = await request(`/channels/${encodeURIComponent(channelId)}`, "DELETE");
+        return response;
     }
 
     /** Returns the videos of all channels added to Umbraco, optionally filtered by title or ID. */
     static async getVideos(text) {
-        const query = new URLSearchParams();
-        if (text) query.set("text", text);
-        const res = await request(`${path}/videos?${query}`);
-        return res.data;
+        const { data } = await request("/videos", "GET", text ? { text } : undefined);
+        return data;
     }
 
     /** Returns a single video, along with details about its channel. */
     static async getVideo(channelId, videoId) {
-        const query = new URLSearchParams({ channelId, videoId });
-        const res = await request(`${path}/video?${query}`);
-        return res.data;
+        const { data } = await request("/video", "GET", { channelId, videoId });
+        return data;
     }
 
     /** Returns the URL of the video on dreambroker.com. */

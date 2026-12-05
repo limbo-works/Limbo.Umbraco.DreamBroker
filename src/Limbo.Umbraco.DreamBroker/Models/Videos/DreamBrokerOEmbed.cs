@@ -40,12 +40,12 @@ public class DreamBrokerOEmbed {
 
     #region Constructors
 
-    private DreamBrokerOEmbed(JObject obj) {
-        Title = obj.GetString("title")!;
-        Html = obj.GetString("html")!;
-        ThumbnailUrl = obj.GetString("thumbnail_url")!;
-        ThumbnailWidth = obj.GetInt32("thumbnail_width");
-        ThumbnailHeight = obj.GetInt32("thumbnail_height");
+    private DreamBrokerOEmbed(JObject json) {
+        Title = json.GetString("title")!;
+        Html = json.GetString("html")!;
+        ThumbnailUrl = json.GetString("thumbnail_url")!;
+        ThumbnailWidth = json.GetInt32("thumbnail_width");
+        ThumbnailHeight = json.GetInt32("thumbnail_height");
     }
 
     #endregion

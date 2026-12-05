@@ -28,4 +28,5 @@ public class DreamBrokerIntermediaryVideoValue {
         Source = source;
         Details = new DreamBrokerIntermediaryVideoDetails(video);
     }
+
 }

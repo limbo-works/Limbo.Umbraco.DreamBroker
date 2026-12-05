@@ -1,8 +1,3 @@
-// [CHANGE: Umbraco 17 upgrade - UmbracoAuthorizedApiController and [PluginController] were removed with the AngularJS
-// backoffice. This is now a versioned Management API controller under /umbraco/management/api/v1/limbo/dreambroker,
-// and results are serialized with Newtonsoft (via NewtonsoftJsonResult) because our models use [JsonProperty]]
-// Related: Api/DreamBrokerApiConstants.cs, Services/DreamBrokerService.cs, wwwroot/Service.js
-
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -28,11 +23,9 @@ namespace Limbo.Umbraco.DreamBroker.Controllers;
 
 [ApiController]
 [VersionedApiBackOfficeRoute(DreamBrokerApiConstants.Route)]
-// The data type can be used on document, media and member types alike, so gating on Content section access would
-// lock out editors who only have Media or Members access
 [Authorize(Policy = AuthorizationPolicies.BackOfficeAccess)]
 [MapToApi(DreamBrokerApiConstants.Alias)]
-[ApiVersion("1.0")]
+[ApiVersion(DreamBrokerApiConstants.Version)]
 [ApiExplorerSettings(GroupName = DreamBrokerApiConstants.GroupName)]
 public class DreamBrokerController : ManagementApiControllerBase {
 
@@ -49,17 +42,6 @@ public class DreamBrokerController : ManagementApiControllerBase {
     #endregion
 
     #region Public API methods
-
-    /// <summary>
-    /// Returns the server variables needed by the client side part of this package.
-    /// </summary>
-    [HttpGet("serverVariables")]
-    public IActionResult GetServerVariables() {
-        return Ok(new {
-            version = DreamBrokerPackage.InformationalVersion,
-            cacheBuster = DreamBrokerPackage.CacheBuster
-        });
-    }
 
     /// <summary>
     /// Returns a list of the channels added in Umbraco.

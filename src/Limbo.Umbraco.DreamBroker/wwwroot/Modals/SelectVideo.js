@@ -1,7 +1,3 @@
-// Replaces Views/VideoOverlay.html + Scripts/Controllers/VideoOverlay.js.
-//
-// Unlike the old overlay - which fetched every video of every channel once and filtered client side - the search is
-// handed to the "videos" endpoint, which is what the old (unused) "text" parameter was always meant for.
 import { html, css, when, repeat } from "@umbraco-cms/backoffice/external/lit";
 import { UmbModalBaseElement } from "@umbraco-cms/backoffice/modal";
 

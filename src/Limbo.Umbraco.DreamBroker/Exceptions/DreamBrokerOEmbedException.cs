@@ -1,7 +1,5 @@
 ﻿using System;
 
-#pragma warning disable CS1591
-
 namespace Limbo.Umbraco.DreamBroker.Exceptions;
 
 public class DreamBrokerOEmbedException : DreamBrokerException {
